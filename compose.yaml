@@ -1,0 +1,46 @@
+services:
+  mysql-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: test_db
+      MYSQL_USER: devops
+      MYSQL_PASSWORD: devops123
+    volumes:
+      - projet-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks:
+      - projet-net
+
+  backend:
+    build: ./backend
+    image: atelier4-backend:local
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/test_db
+      SPRING_DATASOURCE_USERNAME: devops
+      SPRING_DATASOURCE_PASSWORD: devops123
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    networks:
+      - projet-net
+
+  frontend:
+    build: ./frontend
+    image: atelier4-frontend:local
+    ports:
+      - "8083:80"
+    depends_on:
+      - backend
+    networks:
+      - projet-net
+
+volumes:
+  projet-mysql:
+
+networks:
+  projet-net:
