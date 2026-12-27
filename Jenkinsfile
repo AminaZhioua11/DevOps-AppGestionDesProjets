@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -11,7 +12,7 @@ pipeline {
         stage('Maven Build & Tests') {
             steps {
                 withEnv([
-                    'DB_URL=jdbc:mysql://172.17.0.1:3307/test_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false',
+                    'DB_URL=jdbc:mysql://192.168.49.2:3307/test_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false',
                     'DB_USERNAME=root'
                 ]) {
                     sh '''
@@ -25,7 +26,7 @@ pipeline {
                         export DB_PASSWORD
                         cd backend
                         chmod +x mvnw
-                        ./mvnw clean package -DskipTests
+                        ./mvnw clean package
                     '''
                 }
             }
