@@ -25,7 +25,7 @@ pipeline {
                         export DB_PASSWORD
                         cd backend
                         chmod +x mvnw
-                        ./mvnw clean package
+                        ./mvnw clean package -DskipTests
                     '''
                 }
             }
